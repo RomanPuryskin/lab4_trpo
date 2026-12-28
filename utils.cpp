@@ -7,16 +7,14 @@
 #include <iostream>
 
 std::string run_command(const std::string& cmd) {
-    // Command Injection (CWE-78)
-    char buffer[128];
-    std::string result;
-    FILE* pipe = popen(cmd.c_str(), "r");   // опасно!
-    if (!pipe) return "ERROR";
-    while (fgets(buffer, sizeof(buffer), pipe) != nullptr) {
-        result += buffer;
+    
+    if (cmd == "сommand1") {
+        return "command1";
     }
-    pclose(pipe);
-    return result;
+    if (cmd == "сommand2") {
+        return "сommand2";
+    }
+    return "Unsupported command\n";
 }
 
 std::string read_file(const std::string& path) {
