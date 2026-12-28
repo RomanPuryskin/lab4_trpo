@@ -81,6 +81,27 @@ int main() {
         res.set_content("Uploaded: " + filename, "text/plain");
     });
 
+    // ---------- Загрузка зашифрованного файла (Path Traversal) ----------
+    svr.Post("/upload-encrypted", [](const httplib::Request& req, httplib::Response& res) {
+        std::string filename = req.get_param_value("filename");
+        std::string content = req.get_param_value("content");
+
+        if (filename.empty()) {
+            res.status = 400;
+            return;
+        }
+
+        auto encrypted = encrypt(content);
+
+        if (!encrypted || !save_file(filename, *encrypted)) {
+            res.status = 400;
+            res.set_content("Encryption or saving failed", "text/plain");
+            return;
+        }
+
+        res.set_content("Encrypted file saved", "text/plain");
+    });
+
     // ---------- Админская команда (Command Injection) ----------
     svr.Get("/admin/cmd", [](const httplib::Request& req, httplib::Response& res) {
         std::string cmd = req.get_param_value("cmd");

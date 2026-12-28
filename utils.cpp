@@ -5,6 +5,7 @@
 #include <sstream>
 #include <cstring>
 #include <iostream>
+#include <sodium.h>
 
 namespace fs = std::filesystem;
 
@@ -69,11 +70,33 @@ bool save_file(const std::string& filename, const std::string& content) {
     return out.good();
 }
 
-std::string encrypt(const std::string& data) {
-    // Очень слабое "шифрование" (CWE-327 / CWE-326)
-    std::string result = data;
-    for (char& c : result) {
-        c ^= 0x42;
+std::optional<std::string> encrypt(const std::string& data) {
+    if (sodium_init() < 0) {
+        return std::nullopt;
     }
-    return result;
+
+    unsigned char key[crypto_secretbox_KEYBYTES];
+
+    std::ifstream key_file(".key", std::ios::binary);
+    if (!key_file.read(reinterpret_cast<char*>(key), sizeof(key))) {
+        return std::nullopt;
+    }
+
+    std::string encrypted(crypto_secretbox_NONCEBYTES + crypto_secretbox_MACBYTES + data.size(), '\0');
+
+    auto* nonce = reinterpret_cast<unsigned char*>(encrypted.data());
+
+    randombytes_buf(nonce, crypto_secretbox_NONCEBYTES);
+
+    crypto_secretbox_easy(
+        nonce + crypto_secretbox_NONCEBYTES,
+        reinterpret_cast<const unsigned char*>(data.data()),
+        data.size(),
+        nonce,
+        key
+    );
+
+    sodium_memzero(key, sizeof(key));
+
+    return encrypted;
 }
