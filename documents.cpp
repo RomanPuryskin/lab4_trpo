@@ -13,17 +13,14 @@ void init_documents() {
 }
 
 Document* get_document(int id, const User* user) {
-    if (user == nullptr) {
+    if (user == nullptr)
         return nullptr;
-    }
 
-    for (auto& document : docs) {
-        if (document.id == id &&
-            (document.owner_id == user->id || user->role == "admin")) {
-            return &document;
+    for (auto& d : docs) {
+        if (d.id == id && d.owner_id == user->id) {
+            return &d;
         }
     }
-
     return nullptr;
 }
 
