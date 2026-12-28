@@ -65,12 +65,19 @@ int main() {
     svr.Post("/upload", [](const httplib::Request& req, httplib::Response& res) {
         std::string filename = req.get_param_value("filename");
         std::string content = req.get_param_value("content");
+
         if (filename.empty()) {
             res.status = 400;
             res.set_content("filename required", "text/plain");
             return;
         }
-        save_file(filename, content);
+
+        if (!save_file(filename, content)) {
+            res.status = 403;
+            res.set_content("Invalid path or file could not be saved", "text/plain");
+            return;
+        }
+
         res.set_content("Uploaded: " + filename, "text/plain");
     });
 
@@ -86,12 +93,22 @@ int main() {
     // ---------- Чтение произвольного файла ----------
     svr.Get("/read", [](const httplib::Request& req, httplib::Response& res) {
         std::string path = req.get_param_value("path");
+
         if (path.empty()) {
             res.status = 400;
             res.set_content("path required", "text/plain");
             return;
         }
-        res.set_content(read_file(path), "text/plain");
+
+        auto content = read_file(path);
+
+        if (!content) {
+            res.status = 404;
+            res.set_content("File not found or access denied", "text/plain");
+            return;
+        }
+
+        res.set_content(*content, "text/plain");
     });
 
     // ---------- Простая главная ----------
