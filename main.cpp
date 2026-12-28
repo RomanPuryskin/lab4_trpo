@@ -79,6 +79,11 @@ int main() {
 
     // ---------- Поиск (Format String) ----------
     svr.Get("/search", [](const httplib::Request& req, httplib::Response& res) {
+        auto sid = get_session(req.get_header_value("Cookie"));
+        if (!sid || sessions.find(*sid) == sessions.end()) {
+            res.status = 401;
+            return;
+        }
         std::string q = req.get_param_value("q");
         if (q.empty()) q = "empty";
         res.set_content(search_documents(q), "text/html");
@@ -86,6 +91,11 @@ int main() {
 
     // ---------- Загрузка файла (Path Traversal) ----------
     svr.Post("/upload", [](const httplib::Request& req, httplib::Response& res) {
+        auto sid = get_session(req.get_header_value("Cookie"));
+        if (!sid || sessions.find(*sid) == sessions.end()) {
+            res.status = 401;
+            return;
+        }
         std::string filename = req.get_param_value("filename");
         std::string content = req.get_param_value("content");
 
@@ -106,6 +116,11 @@ int main() {
 
     // ---------- Загрузка зашифрованного файла (Path Traversal) ----------
     svr.Post("/upload-encrypted", [](const httplib::Request& req, httplib::Response& res) {
+        auto sid = get_session(req.get_header_value("Cookie"));
+        if (!sid || sessions.find(*sid) == sessions.end()) {
+            res.status = 401;
+            return;
+        }
         std::string filename = req.get_param_value("filename");
         std::string content = req.get_param_value("content");
 
@@ -127,6 +142,11 @@ int main() {
 
     // ---------- Админская команда (Command Injection) ----------
     svr.Get("/admin/cmd", [](const httplib::Request& req, httplib::Response& res) {
+        auto sid = get_session(req.get_header_value("Cookie"));
+        if (!sid || sessions.find(*sid) == sessions.end()) {
+            res.status = 401;
+            return;
+        }
         std::string cmd = req.get_param_value("cmd");
         if (cmd.empty()) cmd = "id";
         // Нет нормальной проверки прав доступа
@@ -136,6 +156,11 @@ int main() {
 
     // ---------- Чтение произвольного файла ----------
     svr.Get("/read", [](const httplib::Request& req, httplib::Response& res) {
+        auto sid = get_session(req.get_header_value("Cookie"));
+        if (!sid || sessions.find(*sid) == sessions.end()) {
+            res.status = 401;
+            return;
+        }
         std::string path = req.get_param_value("path");
 
         if (path.empty()) {
