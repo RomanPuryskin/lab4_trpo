@@ -57,6 +57,5 @@ std::optional<std::string> get_session(const std::string& cookie) {
 }
 
 bool is_admin(const std::string& role) {
-    // Broken Access Control — очень слабая проверка (CWE-284 / CWE-862)
     return role == "admin";
 }
