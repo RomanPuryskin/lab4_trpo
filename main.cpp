@@ -13,6 +13,12 @@ namespace fs = std::filesystem;
 std::map<std::string, User> sessions;   // session_id → user
 
 int main() {
+
+    if (!Config::load()) {
+        std::cerr << "Failed to load environment variables" << std::endl;
+        return 1;
+    }
+
     // Создаём папку для загрузок
     fs::create_directories(Config::UPLOAD_DIR);
 
