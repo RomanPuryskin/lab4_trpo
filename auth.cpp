@@ -2,6 +2,7 @@
 #include "config.h"
 #include <cstring>
 #include <iostream>
+#include <sstream>
 
 // Имитация "базы" пользователей в памяти
 struct DbUser {
@@ -34,6 +35,25 @@ std::optional<User> login(const std::string& username, const std::string& passwo
         }
     }
     return std::nullopt;
+}
+
+std::optional<std::string> get_session(const std::string& cookie) {
+    if (cookie.empty()) {
+        return std::nullopt;
+    }
+
+    std::istringstream stream(cookie);
+    std::string name;
+    std::string value;
+
+    std::getline(stream, name, '=');
+    std::getline(stream, value, ';');
+
+    if (name != "session" || value.empty()) {
+        return std::nullopt;
+    }
+
+    return value;
 }
 
 bool is_admin(const std::string& role) {

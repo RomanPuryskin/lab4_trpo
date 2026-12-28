@@ -36,21 +36,38 @@ int main() {
         }
     });
 
-    // ---------- Просмотр документа (IDOR) ----------
+    // ---------- Просмотр документа с проверкой доступа ----------
     svr.Get(R"(/document/(\d+))", [](const httplib::Request& req, httplib::Response& res) {
         try {
             int id = std::stoi(req.matches[1].str());
-            auto* doc = get_document(id);
-            if (doc) {
-                res.set_content("File: " + doc->filename + "\nOwner ID: " + std::to_string(doc->owner_id) +
-                                "\n\n" + doc->content, "text/plain");
-            } else {
-                res.status = 404;
-                res.set_content("Not found", "text/plain");
+
+            auto session_id = get_session(req.get_header_value("Cookie"));
+
+            if (!session_id || sessions.find(*session_id) == sessions.end()) {
+                res.status = 401;
+                res.set_content("Authentication required", "text/plain");
+                return;
             }
+
+            const User& current_user = sessions.at(*session_id);
+            auto* document = get_document(id, &current_user);
+
+            if (!document) {
+                res.status = 404;
+                res.set_content("Document not found or access denied", "text/plain");
+                return;
+            }
+
+            res.set_content(
+                "File: " + document->filename +
+                "\nOwner ID: " + std::to_string(document->owner_id) +
+                "\n\n" + document->content,
+                "text/plain"
+            );
+
         } catch (...) {
             res.status = 400;
-            res.set_content("Invalid ID", "text/plain");
+            res.set_content("Invalid document ID", "text/plain");
         }
     });
 

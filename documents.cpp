@@ -12,13 +12,18 @@ void init_documents() {
     docs.push_back({3, 3, "bob_data.txt", "Bob information"});
 }
 
-Document* get_document(int id) {
-    // IDOR (CWE-639) — нет проверки владельца / прав доступа
-    for (auto& d : docs) {
-        if (d.id == id) {
-            return &d;
+Document* get_document(int id, const User* user) {
+    if (user == nullptr) {
+        return nullptr;
+    }
+
+    for (auto& document : docs) {
+        if (document.id == id &&
+            (document.owner_id == user->id || user->role == "admin")) {
+            return &document;
         }
     }
+
     return nullptr;
 }
 
