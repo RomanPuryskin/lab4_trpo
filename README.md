@@ -15,7 +15,8 @@
 mkdir build && cd build
 cmake ..
 make
-./server
+cd ..
+./build/server
 ```
 
 Сервер слушает порт **8080**.
