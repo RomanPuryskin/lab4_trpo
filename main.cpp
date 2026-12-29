@@ -82,6 +82,7 @@ int main() {
         auto sid = get_session(req.get_header_value("Cookie"));
         if (!sid || sessions.find(*sid) == sessions.end()) {
             res.status = 401;
+            res.set_content("Authentication required", "text/plain");
             return;
         }
         std::string q = req.get_param_value("q");
@@ -94,6 +95,7 @@ int main() {
         auto sid = get_session(req.get_header_value("Cookie"));
         if (!sid || sessions.find(*sid) == sessions.end()) {
             res.status = 401;
+            res.set_content("Authentication required", "text/plain");
             return;
         }
         std::string filename = req.get_param_value("filename");
@@ -119,6 +121,7 @@ int main() {
         auto sid = get_session(req.get_header_value("Cookie"));
         if (!sid || sessions.find(*sid) == sessions.end()) {
             res.status = 401;
+            res.set_content("Authentication required", "text/plain");
             return;
         }
         std::string filename = req.get_param_value("filename");
@@ -145,10 +148,12 @@ int main() {
         auto sid = get_session(req.get_header_value("Cookie"));
         if (!sid || sessions.find(*sid) == sessions.end()) {
             res.status = 401;
+            res.set_content("Authentication required", "text/plain");
             return;
         }
         if (!is_admin(sessions.at(*sid).role)) {
             res.status = 403;
+            res.set_content("Аccess denied", "text/plain");
             return;
         }
         std::string cmd = req.get_param_value("cmd");
@@ -162,6 +167,7 @@ int main() {
         auto sid = get_session(req.get_header_value("Cookie"));
         if (!sid || sessions.find(*sid) == sessions.end()) {
             res.status = 401;
+            res.set_content("Authentication required", "text/plain");
             return;
         }
         std::string path = req.get_param_value("path");

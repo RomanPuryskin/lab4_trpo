@@ -13,7 +13,7 @@ namespace Config {
     const int PORT = 8080;
     const bool DEBUG = true;
 
-    bool load() {
+    inline bool load() {
         std::ifstream env_file(".env");
 
         if (!env_file.is_open()) {
